@@ -1,0 +1,93 @@
+// Skema Prisma ORM untuk Stream & Watch Party (PostgreSQL Cloud Neon)
+// Catatan: Belum ada migrasi database produksi yang dijalankan.
+// Variabel DATABASE_URL (pooled) dan DIRECT_URL (direct) dibaca dari file .env lokal/server.
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider  = "postgresql"
+  url       = env("DATABASE_URL")
+  directUrl = env("DIRECT_URL")
+}
+
+enum RoomStatus {
+  ACTIVE
+  ENDED
+}
+
+enum RoomMemberRole {
+  HOST
+  MEMBER
+}
+
+model User {
+  id           String        @id @default(uuid())
+  username     String        @unique
+  email        String        @unique
+  passwordHash String        @map("password_hash")
+  avatarUrl    String?       @map("avatar_url")
+  createdAt    DateTime      @default(now()) @map("created_at")
+  updatedAt    DateTime      @updatedAt @map("updated_at")
+
+  hostedRooms  Room[]        @relation("HostedRooms")
+  memberships  RoomMember[]
+  messages     ChatMessage[]
+
+  @@map("users")
+}
+
+model Room {
+  id              String        @id @default(uuid())
+  code            String        @unique
+  title           String
+  videoUrl        String        @map("video_url")
+  hostId          String        @map("host_id")
+  isPrivate       Boolean       @default(false) @map("is_private")
+  hostOnlyControl Boolean       @default(true) @map("host_only_control")
+  status          RoomStatus    @default(ACTIVE)
+  isPlaying       Boolean       @default(false) @map("is_playing")
+  lastPositionMs  Int           @default(0) @map("last_position_ms")
+  stateUpdatedAt  DateTime?     @map("state_updated_at")
+  createdAt       DateTime      @default(now()) @map("created_at")
+  updatedAt       DateTime      @updatedAt @map("updated_at")
+
+  host            User          @relation("HostedRooms", fields: [hostId], references: [id], onDelete: Cascade)
+  members         RoomMember[]
+  messages        ChatMessage[]
+
+  @@index([status, isPrivate])
+  @@index([hostId])
+  @@map("rooms")
+}
+
+model RoomMember {
+  id       String         @id @default(uuid())
+  roomId   String         @map("room_id")
+  userId   String         @map("user_id")
+  role     RoomMemberRole @default(MEMBER)
+  joinedAt DateTime       @default(now()) @map("joined_at")
+  leftAt   DateTime?      @map("left_at")
+
+  room     Room           @relation(fields: [roomId], references: [id], onDelete: Cascade)
+  user     User           @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([roomId, userId])
+  @@index([userId])
+  @@map("room_members")
+}
+
+model ChatMessage {
+  id        String   @id @default(uuid())
+  roomId    String   @map("room_id")
+  userId    String   @map("user_id")
+  content   String
+  createdAt DateTime @default(now()) @map("created_at")
+
+  room      Room     @relation(fields: [roomId], references: [id], onDelete: Cascade)
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([roomId, createdAt])
+  @@map("chat_messages")
+}
