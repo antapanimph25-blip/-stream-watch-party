@@ -1,5 +1,3 @@
-import 'dart:io' show Platform;
-
 import 'package:dio/dio.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -18,10 +16,7 @@ class AppEnv {
 
   static String get defaultBaseUrl {
     if (_defined.isNotEmpty) return _defined;
-    try {
-      if (Platform.isAndroid) return 'http://10.0.2.2:3000';
-    } catch (_) {}
-    return 'http://localhost:3000';
+    return 'https://thrids-party-api-production.up.railway.app';
   }
 }
 
@@ -48,7 +43,12 @@ class Api {
 
   Future<void> init() async {
     final prefs = await SharedPreferences.getInstance();
-    baseUrl = prefs.getString('server_url') ?? AppEnv.defaultBaseUrl;
+    final savedUrl = prefs.getString('server_url');
+    baseUrl = (savedUrl == null ||
+            savedUrl.contains('10.0.2.2') ||
+            savedUrl.contains('localhost'))
+        ? AppEnv.defaultBaseUrl
+        : savedUrl;
     token = prefs.getString('token');
     _deviceId = prefs.getString('device_id') ??
         'dev-${DateTime.now().microsecondsSinceEpoch}';
