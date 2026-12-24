@@ -1,0 +1,72 @@
+name: Build THRIDS PARTY
+
+on:
+  workflow_dispatch:
+    inputs:
+      api_base_url:
+        description: "Alamat server backend (https://...)"
+        required: false
+        default: "http://10.0.2.2:3000"
+  push:
+    branches: [main]
+    paths:
+      - "mobile/**"
+      - ".github/workflows/build.yml"
+
+jobs:
+  backend-test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - working-directory: backend
+        run: |
+          npm ci --ignore-scripts
+          npm run typecheck
+          npm test
+
+  android-apk:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+      - name: Generate ikon & splash THRIDS PARTY
+        run: |
+          pip install Pillow
+          python3 tools/generate_brand.py
+      - working-directory: mobile
+        run: |
+          flutter pub get
+          flutter analyze
+          flutter test
+          flutter build apk --release --dart-define=API_BASE_URL=${{ inputs.api_base_url || 'http://10.0.2.2:3000' }}
+      - uses: actions/upload-artifact@v4
+        with:
+          name: thrids-party-apk
+          path: mobile/build/app/outputs/flutter-apk/app-release.apk
+
+  ios-check:
+    # Memastikan kode iOS terkompilasi. IPA untuk perangkat asli tetap
+    # membutuhkan penandatanganan Apple Developer (lihat docs/IOS.md).
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+      - name: Generate ikon & splash THRIDS PARTY
+        run: |
+          pip3 install Pillow
+          python3 tools/generate_brand.py
+      - working-directory: mobile
+        run: |
+          flutter pub get
+          flutter build ios --no-codesign --dart-define=API_BASE_URL=${{ inputs.api_base_url || 'http://localhost:3000' }}
