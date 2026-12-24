@@ -29,6 +29,13 @@ android {
         versionName = flutter.versionName
     }
 
+    lint {
+        // Android Lint di CI crash pada google_sign_in_android
+        // (NoSuchMethodError List.removeLast); jangan blokir build release.
+        checkReleaseBuilds = false
+        abortOnError = false
+    }
+
     buildTypes {
         release {
             // TODO: Add your own signing config for the release build.
