@@ -56,7 +56,10 @@ class Api {
   }
 
   Future<void> setServerUrl(String url) async {
-    baseUrl = url.trim().replaceAll(RegExp(r'/$'), '');
+    final cleaned = url.trim().replaceAll(RegExp(r'/$'), '');
+    baseUrl = (cleaned.contains('10.0.2.2') || cleaned.contains('localhost'))
+        ? AppEnv.defaultBaseUrl
+        : cleaned;
     final prefs = await SharedPreferences.getInstance();
     await prefs.setString('server_url', baseUrl);
   }

@@ -18,7 +18,7 @@ class _AuthScreenState extends State<AuthScreen> {
   final _email = TextEditingController();
   final _password = TextEditingController();
   final _referral = TextEditingController();
-  final _server = TextEditingController(text: Api.instance.baseUrl);
+  final _server = TextEditingController(text: AppEnv.defaultBaseUrl);
   bool _isRegister = false;
   bool _busy = false;
   bool _googleEnabled = false;
