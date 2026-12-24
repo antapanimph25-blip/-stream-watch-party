@@ -9,6 +9,14 @@ const envSchema = z.object({
   DIRECT_URL: z.string().optional(),
   JWT_SECRET: z.string().optional(),
   JWT_EXPIRES_IN: z.string().default('7d'),
+  // Login Google: isi OAuth Web Client ID untuk mengaktifkan verifikasi ID token.
+  GOOGLE_CLIENT_ID: z.string().optional(),
+  // WebRTC: STUN gratis bawaan; TURN opsional (isi bila punya server TURN).
+  TURN_URL: z.string().optional(),
+  TURN_USERNAME: z.string().optional(),
+  TURN_CREDENTIAL: z.string().optional(),
+  REFERRAL_REWARD_COINS: z.coerce.number().int().min(0).default(50),
+  SEED_DEMO_ROOMS: z.string().default('true'),
 });
 
 const parsed = envSchema.safeParse(process.env);
@@ -39,6 +47,11 @@ export const env = {
   isDatabaseConfigured: isRealValue(parsed.data.DATABASE_URL),
   isDirectDatabaseUrlConfigured: isRealValue(parsed.data.DIRECT_URL),
   isJwtConfigured: isRealValue(parsed.data.JWT_SECRET),
+  isGoogleConfigured: isRealValue(parsed.data.GOOGLE_CLIENT_ID),
+  isTurnConfigured:
+    isRealValue(parsed.data.TURN_URL) &&
+    isRealValue(parsed.data.TURN_USERNAME) &&
+    isRealValue(parsed.data.TURN_CREDENTIAL),
   corsOrigins:
     parsed.data.CORS_ORIGIN.trim() === '*'
       ? '*'

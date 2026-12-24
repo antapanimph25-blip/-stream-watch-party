@@ -2,7 +2,7 @@
 
 Dokumen ini adalah peta jalan bertahap untuk membangun aplikasi **Stream & Watch Party** dari nol, disusun khusus agar mudah dipahami oleh **pemula** yang menggunakan **HP Android**.
 
-> **Status saat ini:** Tahap 0 — Perencanaan & Persiapan Proyek (belum ada kode aplikasi yang dibuat).  
+> **Status saat ini:** THRIDS PARTY versi uji publik awal berfungsi end-to-end (auth, room, chat, watch party sinkron, voice/video WebRTC, koin referral) di Android & iOS dengan backend mode demo in-memory. Berikutnya: database persisten, deployment HTTPS publik, TURN, login Google aktif, dan distribusi TestFlight/Play Store bila diputuskan. Lihat docs/PUBLIK_UJI_COBA.md.  
 > **Prinsip utama:** Kerjakan sedikit demi sedikit, uji setiap tahap, jangan langsung membuat seluruh aplikasi sekaligus.
 
 ---

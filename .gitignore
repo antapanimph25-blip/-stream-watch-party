@@ -51,3 +51,11 @@ mobile/android/app/release/
 mobile/android/captures/
 *.apk
 *.aab
+
+# Aset brand THRIDS PARTY digenerate tools/generate_brand.py (lokal/CI)
+mobile/assets/branding/*.png
+mobile/android/app/src/main/res/drawable-nodpi/ic_launcher_foreground.png
+mobile/android/app/src/main/res/drawable-nodpi/splash_icon.png
+mobile/android/app/src/main/res/mipmap-*/ic_launcher.png
+mobile/ios/Runner/Assets.xcassets/AppIcon.appiconset/*.png
+mobile/ios/Runner/Assets.xcassets/LaunchImage.imageset/*.png

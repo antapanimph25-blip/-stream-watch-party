@@ -1,6 +1,1 @@
-/// Daftar endpoint REST API backend.
-class ApiEndpoints {
-  const ApiEndpoints._();
-
-  static const String health = '/health';
-}
+// File lama dipertahankan sebagai stub. Implementasi THRIDS PARTY ada di lib/core/api.dart, lib/core/theme.dart, dan lib/features/*_screen.dart.

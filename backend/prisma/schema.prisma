@@ -19,6 +19,7 @@ enum RoomStatus {
 
 enum RoomMemberRole {
   HOST
+  MODERATOR
   MEMBER
 }
 
@@ -28,6 +29,11 @@ model User {
   email        String        @unique
   passwordHash String        @map("password_hash")
   avatarUrl    String?       @map("avatar_url")
+  displayName  String?       @map("display_name")
+  avatarEmoji  String        @default("😀") @map("avatar_emoji")
+  googleId     String?       @unique @map("google_id")
+  coins        Int           @default(0)
+  referralCode String?       @unique @map("referral_code")
   createdAt    DateTime      @default(now()) @map("created_at")
   updatedAt    DateTime      @updatedAt @map("updated_at")
 
@@ -42,7 +48,9 @@ model Room {
   id              String        @id @default(uuid())
   code            String        @unique
   title           String
-  videoUrl        String        @map("video_url")
+  videoUrl        String        @default("") @map("video_url")
+  description     String        @default("")
+  category        String        @default("Ngobrol")
   hostId          String        @map("host_id")
   isPrivate       Boolean       @default(false) @map("is_private")
   hostOnlyControl Boolean       @default(true) @map("host_only_control")
@@ -68,6 +76,8 @@ model RoomMember {
   userId   String         @map("user_id")
   role     RoomMemberRole @default(MEMBER)
   joinedAt DateTime       @default(now()) @map("joined_at")
+  muted    Boolean        @default(false)
+  kicked   Boolean        @default(false)
   leftAt   DateTime?      @map("left_at")
 
   room     Room           @relation(fields: [roomId], references: [id], onDelete: Cascade)
@@ -90,4 +100,63 @@ model ChatMessage {
 
   @@index([roomId, createdAt])
   @@map("chat_messages")
+}
+
+// --- THRIDS PARTY: perluasan skema produksi (koin, referral, antrean, moderasi) ---
+// Kolom tambahan pada model lama diterapkan lewat migrasi saat database asli
+// tersedia; model baru di bawah ini siap dimigrasikan.
+
+enum QueueKind {
+  VIDEO
+  MUSIC
+}
+
+model QueueItem {
+  id        String    @id @default(uuid())
+  roomId    String    @map("room_id")
+  kind      QueueKind
+  title     String
+  url       String
+  addedById String    @map("added_by_id")
+  position  Int       @default(0)
+  createdAt DateTime  @default(now()) @map("created_at")
+
+  @@index([roomId, position])
+  @@map("queue_items")
+}
+
+model CoinLedger {
+  id        String   @id @default(uuid())
+  userId    String   @map("user_id")
+  amount    Int
+  reason    String
+  createdAt DateTime @default(now()) @map("created_at")
+
+  @@index([userId, createdAt])
+  @@map("coin_ledger")
+}
+
+model Referral {
+  id           String    @id @default(uuid())
+  referrerId   String    @map("referrer_id")
+  referredId   String    @unique @map("referred_id")
+  rewardedAt   DateTime? @map("rewarded_at")
+  deviceHash   String?   @map("device_hash")
+  createdAt    DateTime  @default(now()) @map("created_at")
+
+  @@index([referrerId])
+  @@map("referrals")
+}
+
+model Report {
+  id           String   @id @default(uuid())
+  roomId       String   @map("room_id")
+  reporterId   String   @map("reporter_id")
+  targetUserId String   @map("target_user_id")
+  reason       String
+  status       String   @default("OPEN")
+  createdAt    DateTime @default(now()) @map("created_at")
+
+  @@index([status, createdAt])
+  @@map("reports")
 }

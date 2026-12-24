@@ -1,5 +1,5 @@
 name: stream_watch_party
-description: "A new Flutter project."
+description: "THRIDS PARTY - voice room, video room, dan watch party."
 # The following line prevents the package from being accidentally published to
 # pub.dev using `flutter pub publish`. This is preferred for private packages.
 publish_to: 'none' # Remove this line if you wish to publish to pub.dev
@@ -19,7 +19,7 @@ publish_to: 'none' # Remove this line if you wish to publish to pub.dev
 version: 1.0.0+1
 
 environment:
-  sdk: ^3.14.0
+  sdk: ^3.10.0
 
 # Dependencies specify other packages that your package needs in order to work.
 # To automatically upgrade your package dependencies to the latest versions
@@ -30,13 +30,15 @@ environment:
 dependencies:
   flutter:
     sdk: flutter
-  material_ui: ^1.1.0
-
-  # The following adds the Cupertino Icons font to your application.
-  # Use with the CupertinoIcons class for iOS style icons.
   cupertino_icons: ^1.0.8
-  flutter_riverpod: ^3.5.0
   dio: ^5.11.1
+  socket_io_client: ^3.0.2
+  flutter_webrtc: ^1.0.0
+  video_player: ^2.9.2
+  just_audio: ^0.10.4
+  shared_preferences: ^2.3.3
+  permission_handler: ^11.3.1
+  google_sign_in: ^6.2.2
 
 dev_dependencies:
   flutter_test:
@@ -59,6 +61,8 @@ flutter:
   # included with your application, so that you can use the icons in
   # the material Icons class.
   uses-material-design: true
+  assets:
+    - assets/branding/
 
   # To add assets to your application, add an assets section, like this:
   # assets:
